@@ -85,7 +85,9 @@ async function readRoute(req, db) {
   let rows = [];
   if (!isHead) {
     // Without an explicit limit, results are capped at MAX_ROWS (matches Supabase's default max rows).
-    const fetchLimit = single ? 2 : Math.min(limit ?? MAX_ROWS, MAX_ROWS);
+    // Single-object mode honours the caller's limit (maybeSingle sends limit=1); without one it fetches 2 rows
+    // so that more than one match is still reported as an error.
+    const fetchLimit = single ? Math.min(limit ?? 2, 2) : Math.min(limit ?? MAX_ROWS, MAX_ROWS);
     const r = readSql(cat, table, { select, filters, order, limit: fetchLimit, offset });
     rows = (await db.query(r.sql, r.params)).rows[0].data ?? [];
   }

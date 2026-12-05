@@ -48,7 +48,7 @@ router.all("/", async (req, res) => {
 
     const cutoff = new Date(Date.now() - 15 * 60 * 1000).toISOString();
     const { rows: pendingPayments } = await query(
-      `SELECT id, order_id, user_id, gateway_order_id, amount_inr, created_at
+      `SELECT id, order_id, user_id, gateway_order_id, final_amount, created_at
          FROM public.payments
         WHERE status = 'pending' AND gateway_order_id IS NOT NULL AND created_at < $1
         LIMIT 200`,
@@ -83,6 +83,13 @@ router.all("/", async (req, res) => {
           continue;
         }
         console.log(`Found captured payment ${captured.id} for order ${payment.gateway_order_id}`);
+
+        // Never recover unless the captured amount matches what we stored (paise, INR).
+        if (Number(captured.amount) !== Math.round(Number(payment.final_amount) * 100) || captured.currency !== "INR") {
+          console.error(`Amount mismatch for order ${payment.gateway_order_id}`);
+          results.push({ order_id: payment.order_id, status: "amount_mismatch" });
+          continue;
+        }
 
         // Only a pending row is updated, so a payment is never processed twice.
         const updated = await query(

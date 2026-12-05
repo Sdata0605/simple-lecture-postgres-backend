@@ -27,6 +27,7 @@ import { router as reminderAudioPrefetch } from "../functions/reminder-audio-pre
 import { router as reminderPrepareNextDay } from "../functions/reminder-prepare-next-day/index.js";
 import { router as enrollFreeCourse } from "../functions/enroll-free-course/index.js";
 import { router as dynamicSitemap } from "../functions/dynamic-sitemap/index.js";
+import { router as appSettings } from "../functions/app-settings/index.js";
 import { router as r_notes_backfill_presentation } from "../functions/notes-backfill-presentation/index.js";
 import { router as r_offline_download_api } from "../functions/offline-download-api/index.js";
 import { router as r_parse_pdf_to_json } from "../functions/parse-pdf-to-json/index.js";
@@ -257,6 +258,7 @@ export function createApp() {
   app.use("/functions/v1/reminder-prepare-next-day", reminderPrepareNextDay);
   app.use("/functions/v1/enroll-free-course", enrollFreeCourse);
   app.use("/functions/v1/dynamic-sitemap", dynamicSitemap);
+  app.use("/functions/v1/app-settings", appSettings);
   app.use("/functions/v1/notes-backfill-presentation", r_notes_backfill_presentation);
   app.use("/functions/v1/offline-download-api", r_offline_download_api);
   app.use("/functions/v1/parse-pdf-to-json", r_parse_pdf_to_json);

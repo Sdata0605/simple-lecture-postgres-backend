@@ -72,6 +72,7 @@ async function loadCategories() {
 }
 
 const COURSE_COLUMNS = `c.id, c.name, c.slug, c.short_description, c.price_inr, c.original_price_inr,
+  c.offer_active, c.offer_content,
   c.duration_months, c.student_count, c.rating::float8 AS rating, c.instructor_name, c.is_coming_soon,
   COALESCE((SELECT json_agg(json_build_object('storage_url', t.storage_url))
               FROM public.course_thumbnails t WHERE t.course_id = c.id), '[]'::json) AS course_thumbnails`;
@@ -114,6 +115,7 @@ async function featured(sectionType, uid) {
             json_build_object(
               'id', c.id, 'name', c.name, 'slug', c.slug, 'short_description', c.short_description,
               'price_inr', c.price_inr, 'original_price_inr', c.original_price_inr,
+              'offer_active', c.offer_active, 'offer_content', c.offer_content,
               'duration_months', c.duration_months, 'student_count', c.student_count,
               'rating', c.rating, 'instructor_name', c.instructor_name, 'is_coming_soon', c.is_coming_soon,
               'course_thumbnails', COALESCE((SELECT json_agg(json_build_object('storage_url', t.storage_url))

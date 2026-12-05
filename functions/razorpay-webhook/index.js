@@ -63,7 +63,7 @@ router.post(
       console.log(`Processing payment.captured: order=${razorpayOrderId}, payment=${razorpayPaymentId}`);
 
       const { rows } = await query(
-        "SELECT id, user_id, status FROM public.payments WHERE gateway_order_id = $1 LIMIT 1",
+        "SELECT id, user_id, status, final_amount FROM public.payments WHERE gateway_order_id = $1 LIMIT 1",
         [razorpayOrderId]
       );
       const payment = rows[0];
@@ -75,6 +75,16 @@ router.post(
       if (payment.status !== "pending") {
         console.log(`Payment ${payment.id} already ${payment.status}, skipping`);
         return json(res, 200, { status: "already_processed" });
+      }
+
+      // Never mark success unless Razorpay's captured amount matches what we stored (paise, INR).
+      const expectedPaise = Math.round(Number(payment.final_amount) * 100);
+      if (Number(paymentEntity.amount) !== expectedPaise || paymentEntity.currency !== "INR") {
+        console.error(
+          `Amount mismatch for payment ${payment.id}: got ${paymentEntity.amount} ${paymentEntity.currency}, expected ${expectedPaise} INR`
+        );
+        // 200 so Razorpay does not retry; needs manual review.
+        return json(res, 200, { status: "amount_mismatch" });
       }
 
       // The status condition in the WHERE clause prevents a race with a second delivery.
